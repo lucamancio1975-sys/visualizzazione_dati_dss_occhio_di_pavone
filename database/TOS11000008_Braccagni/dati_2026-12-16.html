@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Occhio di Pavone • Braccagni (16/12/2026)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --bg:#080d18; --card-bg:rgba(19,28,46,0.94); --border:rgba(255,255,255,0.09); --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background:#080d18; background-image:radial-gradient(circle at 20% 0%, #111c35 0%, #080d18 65%); color:#f8fafc; padding:12px 12px 26px 12px; min-height:100vh; }
+    .app-wrap { max-width:560px; margin:0 auto; }
+    header { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border); }
+    .brand-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+    h1 { font-size:1.12rem; font-weight:800; color:#fff; letter-spacing:-0.01em; }
+    .date-chip { font-size:0.72rem; color:#cbd5e1; background:#131c2e; border:1px solid var(--border); padding:4px 9px; border-radius:999px; white-space:nowrap; }
+    .zone-pill { display:inline-block; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.38); color:#7dd3fc; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .period-sub { font-size:0.72rem; color:var(--muted); margin-top:5px; }
+
+    .status-card { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:13px 14px; margin-bottom:12px; }
+    .status-card.card-ROSSO { border-color:rgba(239,68,68,0.45); background:linear-gradient(180deg, rgba(127,29,29,0.28) 0%, rgba(19,28,46,0.95) 100%); }
+    .status-card.card-GIALLO { border-color:rgba(250,204,21,0.4); background:linear-gradient(180deg, rgba(113,63,18,0.22) 0%, rgba(19,28,46,0.95) 100%); }
+    .status-card.card-VERDE { border-color:rgba(34,197,94,0.38); background:linear-gradient(180deg, rgba(20,83,45,0.24) 0%, rgba(19,28,46,0.95) 100%); }
+    .status-top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+    .status-badge { padding:5px 12px; border-radius:999px; font-weight:800; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; }
+    .status-ROSSO { background:rgba(239,68,68,0.22); color:#fca5a5; border:1.5px solid #ef4444; }
+    .status-GIALLO { background:rgba(250,204,21,0.22); color:#fde047; border:1.5px solid #facc15; }
+    .status-VERDE { background:rgba(34,197,94,0.22); color:#86efac; border:1.5px solid #22c55e; }
+    .status-msg { font-size:0.86rem; line-height:1.42; color:#e2e8f0; }
+
+    .kpis-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px; }
+    .kpi { background:var(--card-bg); border:1px solid var(--border); border-radius:11px; padding:10px 8px; text-align:center; }
+    .kpi-lbl { font-size:0.65rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.02em; }
+    .kpi-val { font-size:1.15rem; font-weight:800; margin-top:3px; }
+
+    .tabs-bar { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:rgba(15,23,42,0.9); padding:5px; border-radius:12px; border:1px solid var(--border); margin-bottom:12px; }
+    .tab-btn { border:none; background:transparent; color:#94a3b8; font-weight:700; font-size:0.84rem; padding:10px 8px; border-radius:9px; cursor:pointer; transition:all 0.2s; }
+    .tab-btn.active { background:#0284c7; color:#ffffff; box-shadow:0 2px 10px rgba(2,132,199,0.35); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .chart-box { background:var(--card-bg); border:1px solid var(--border); border-radius:13px; padding:12px; margin-bottom:12px; }
+    .chart-title { font-size:0.9rem; font-weight:800; color:#f8fafc; margin-bottom:2px; }
+    .chart-sub { font-size:0.72rem; color:var(--muted); margin-bottom:10px; }
+    .chart-wrap { height:230px; position:relative; }
+
+    .ep-section-title { font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#cbd5e1; margin:4px 0 8px 2px; }
+    .ep-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .ep-card { background:var(--card-bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; }
+    .ep-card-alert { border-color:rgba(239,68,68,0.45); background:rgba(127,29,29,0.16); }
+    .ep-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .ep-dates { font-size:0.82rem; font-weight:700; color:#f1f5f9; }
+    .ep-dates small { color:var(--muted); font-weight:600; }
+    .ep-metrics { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:#cbd5e1; padding-top:6px; border-top:1px solid rgba(255,255,255,0.06); }
+    .ep-empty { background:var(--card-bg); border:1px solid var(--border); border-radius:11px; padding:14px; text-align:center; color:var(--muted); font-size:0.82rem; }
+    .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.69rem; font-weight:800; white-space:nowrap; }
+    .pill-red { background:rgba(239,68,68,0.22); color:#fca5a5; border:1px solid #ef4444; }
+    .pill-yellow { background:rgba(234,179,8,0.22); color:#fde047; border:1px solid #eab308; }
+    .pill-green { background:rgba(34,197,94,0.22); color:#86efac; border:1px solid #22c55e; }
+
+    .guide-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; background:linear-gradient(135deg, #0f766e 0%, #115e59 100%); color:#ffffff; text-decoration:none; font-weight:800; font-size:0.85rem; padding:12px 14px; border-radius:11px; border:1px solid #2dd4bf; margin-top:4px; }
+    footer { text-align:center; color:var(--muted); font-size:0.7rem; padding:14px 4px 2px 4px; margin-top:10px; border-top:1px solid var(--border); line-height:1.4; }
+  </style>
+</head>
+<body>
+<div class="app-wrap">
+  <header>
+    <div class="brand-row">
+      <h1>🌿 Occhio di Pavone</h1>
+      <span class="date-chip">📅 16/12/2026</span>
+    </div>
+    <div><span class="zone-pill">📍 Braccagni &bull; Grosseto Nord / Maremma</span></div>
+    <div class="period-sub">Finestra analisi: 16/11/2026 &rarr; 16/12/2026</div>
+  </header>
+
+  <div class="status-card card-ROSSO">
+    <div class="status-top">
+      <span class="status-badge status-ROSSO">● STATO ROSSO</span>
+    </div>
+    <div class="status-msg"><strong>🚨 Allerta Probabile Infezione:</strong> Evento piovoso infettante (&ge; 15 mm con 12&deg;C &le; Tmin &le; 18&deg;C). Programmare difesa se non protetti.</div>
+  </div>
+
+  <div class="kpis-3">
+    <div class="kpi"><div class="kpi-lbl">Infezione Attiva</div><div class="kpi-val" style="color:#f87171;">1</div></div>
+    <div class="kpi"><div class="kpi-lbl">Pioggia Tot.</div><div class="kpi-val" style="color:#60a5fa;">38.5 mm</div></div>
+    <div class="kpi"><div class="kpi-lbl">Picco Bagn.</div><div class="kpi-val" style="color:#38bdf8;">19 h</div></div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" id="tabBtnRisk" onclick="switchMobileTab('risk')">🎯 Rischio &amp; Piogge</button>
+    <button class="tab-btn" id="tabBtnClimate" onclick="switchMobileTab('climate')">🌡️ Clima Zona</button>
+  </div>
+
+  <div id="tabPanelRisk" class="tab-panel active">
+    <div class="chart-box">
+      <div class="chart-title">Pioggia Giornaliera (mm) ed Eventi Infettanti</div>
+      <div class="chart-sub">Tocca le barre per i dettagli &bull; Le fasce rosse indicano i periodi di infezione attiva</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.74rem;font-weight:700;color:#cbd5e1;margin-bottom:8px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:3px;background:#38bdf8;display:inline-block;"></span> Pioggia (mm)</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:3px;background:rgba(239,68,68,0.38);border:1.5px solid #ef4444;display:inline-block;"></span> Infezione Attiva</span>
+      </div>
+      <div class="chart-wrap"><canvas id="epidemicChart"></canvas></div>
+    </div>
+    <div class="ep-section-title">📋 Episodi Piovosi nel Periodo</div>
+    <div class="ep-list">
+            <div class="ep-card">
+              <div class="ep-top">
+                <span class="ep-dates">📅 13/12/2026 &rarr; 13/12/2026 <small>(1 gg)</small></span>
+                <span class="pill pill-green">🟢 Nessun Rischio</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>0.4 mm</strong></span>
+                <span>🌡️ Tmin <strong>-3.1°C</strong></span>
+                <span>🍃 <strong>4 h</strong> bagnate</span>
+              </div>
+            </div>
+            <div class="ep-card">
+              <div class="ep-top">
+                <span class="ep-dates">📅 11/12/2026 &rarr; 11/12/2026 <small>(1 gg)</small></span>
+                <span class="pill pill-green">🟢 Nessun Rischio</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>0.4 mm</strong></span>
+                <span>🌡️ Tmin <strong>4.2°C</strong></span>
+                <span>🍃 <strong>14 h</strong> bagnate</span>
+              </div>
+            </div>
+            <div class="ep-card">
+              <div class="ep-top">
+                <span class="ep-dates">📅 25/11/2026 &rarr; 27/11/2026 <small>(3 gg)</small></span>
+                <span class="pill pill-green">🟢 Nessun Rischio</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>10.7 mm</strong></span>
+                <span>🌡️ Tmin <strong>8.9°C</strong></span>
+                <span>🍃 <strong>27 h</strong> bagnate</span>
+              </div>
+            </div>
+            <div class="ep-card">
+              <div class="ep-top">
+                <span class="ep-dates">📅 22/11/2026 &rarr; 22/11/2026 <small>(1 gg)</small></span>
+                <span class="pill pill-green">🟢 Nessun Rischio</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>10 mm</strong></span>
+                <span>🌡️ Tmin <strong>9.2°C</strong></span>
+                <span>🍃 <strong>4 h</strong> bagnate</span>
+              </div>
+            </div>
+            <div class="ep-card">
+              <div class="ep-top">
+                <span class="ep-dates">📅 19/11/2026 &rarr; 19/11/2026 <small>(1 gg)</small></span>
+                <span class="pill pill-green">🟢 Nessun Rischio</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>7 mm</strong></span>
+                <span>🌡️ Tmin <strong>13.1°C</strong></span>
+                <span>🍃 <strong>8 h</strong> bagnate</span>
+              </div>
+            </div>
+            <div class="ep-card ep-card-alert">
+              <div class="ep-top">
+                <span class="ep-dates">📅 12/11/2026 &rarr; 17/11/2026 <small>(6 gg)</small></span>
+                <span class="pill pill-red">🚨 Infezione Attiva</span>
+              </div>
+              <div class="ep-metrics">
+                <span>🌧️ <strong>39.3 mm</strong></span>
+                <span>🌡️ Tmin <strong>12.3°C</strong></span>
+                <span>🍃 <strong>70 h</strong> bagnate</span>
+              </div>
+            </div></div>
+  </div>
+
+  <div id="tabPanelClimate" class="tab-panel">
+    <div class="kpis-3">
+      <div class="kpi"><div class="kpi-lbl">Tmin Estrema</div><div class="kpi-val" style="color:#34d399;">-3.1°C</div></div>
+      <div class="kpi"><div class="kpi-lbl">Tmax Estrema</div><div class="kpi-val" style="color:#fb7185;">21.6°C</div></div>
+      <div class="kpi"><div class="kpi-lbl">Gg Bagn. &ge;10h</div><div class="kpi-val" style="color:#2dd4bf;">9</div></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Temperature (&deg;C) e Bagnatura Fogliare (h)</div>
+      <div class="chart-sub">Soglia minima infezione: 12&deg;C &bull; Tocca il grafico per i dettagli</div>
+      <div class="chart-wrap"><canvas id="climateChart"></canvas></div>
+    </div>
+  </div>
+
+  <a href="https://lucamancio1975-sys.github.io/visualizzazione_dati_dss_occhio_di_pavone/guide/Ciclo_Occhio_di_Pavone_e_Trattamenti_Autunnali.pdf" target="_blank" download="Ciclo_Occhio_di_Pavone_e_Trattamenti_Autunnali.pdf" class="guide-btn">
+    📘 Scarica Guida Ciclo Malattia &amp; Difesa (PDF)
+  </a>
+
+  <footer>DSS Occhio di Pavone (<em>Venturia oleaginea</em>) &bull; Dati CFR Toscana</footer>
+</div>
+
+<script>
+  const SNAPSHOT = {"station_id":"TOS11000008","name":"Braccagni","area":"Grosseto Nord / Maremma","start_date":"2026-11-16","end_date":"2026-12-16","status":"ROSSO","alerts_count":1,"rain_total":"38.5","peak_wet":19,"episodes":[{"start_date":"12/11/2026","end_date":"17/11/2026","start_iso":"2026-11-12","end_iso":"2026-11-17","days_count":6,"total_rain":39.3,"avg_tmin":12.3,"wet_hours_total":70,"is_alert":true,"status":"ALLARME INFEZIONE (ROSSO)","reason":"Alert PedMan CONFERMATO: pioggia cumulata 39.3 mm (>= 15.0 mm) e Tmin media 12.3°C nel range [12.0-18.0°C].","treatment_start":"03/11/2026","treatment_end":"01/12/2026"},{"start_date":"19/11/2026","end_date":"19/11/2026","start_iso":"2026-11-19","end_iso":"2026-11-19","days_count":1,"total_rain":7,"avg_tmin":13.1,"wet_hours_total":8,"is_alert":false,"status":"NESSUN RISCHIO (VERDE)","reason":"NESSUN ALERT (Pioggia insufficiente): Pioggia cumulata 7.0 mm < soglia 15.0 mm.","treatment_start":"05/11/2026","treatment_end":"03/12/2026"},{"start_date":"22/11/2026","end_date":"22/11/2026","start_iso":"2026-11-22","end_iso":"2026-11-22","days_count":1,"total_rain":10,"avg_tmin":9.2,"wet_hours_total":4,"is_alert":false,"status":"NESSUN RISCHIO (VERDE)","reason":"NESSUN ALERT (Pioggia insufficiente): Pioggia cumulata 10.0 mm < soglia 15.0 mm.","treatment_start":"08/11/2026","treatment_end":"06/12/2026"},{"start_date":"25/11/2026","end_date":"27/11/2026","start_iso":"2026-11-25","end_iso":"2026-11-27","days_count":3,"total_rain":10.7,"avg_tmin":8.9,"wet_hours_total":27,"is_alert":false,"status":"NESSUN RISCHIO (VERDE)","reason":"NESSUN ALERT (Pioggia insufficiente): Pioggia cumulata 10.7 mm < soglia 15.0 mm.","treatment_start":"13/11/2026","treatment_end":"11/12/2026"},{"start_date":"11/12/2026","end_date":"11/12/2026","start_iso":"2026-12-11","end_iso":"2026-12-11","days_count":1,"total_rain":0.4,"avg_tmin":4.2,"wet_hours_total":14,"is_alert":false,"status":"NESSUN RISCHIO (VERDE)","reason":"NESSUN ALERT (Pioggia insufficiente): Pioggia cumulata 0.4 mm < soglia 15.0 mm.","treatment_start":"27/11/2026","treatment_end":"25/12/2026"},{"start_date":"13/12/2026","end_date":"13/12/2026","start_iso":"2026-12-13","end_iso":"2026-12-13","days_count":1,"total_rain":0.4,"avg_tmin":-3.1,"wet_hours_total":4,"is_alert":false,"status":"NESSUN RISCHIO (VERDE)","reason":"NESSUN ALERT (Pioggia insufficiente): Pioggia cumulata 0.4 mm < soglia 15.0 mm.","treatment_start":"29/11/2026","treatment_end":"27/12/2026"}],"daily_stats":[{"date":"2026-11-16","display_date":"16/11","rain":5.8,"t_min":10.6,"t_max":17.9,"t_mean":14.1,"rh_min":74.2,"rh_max":92.8,"rh_mean":85.3,"wet_hours":11,"wet_rain_hours":4,"wet_dew_hours":7,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (11h su 20.0h minime)","inoc_label":"Dispersione Moderata (5.8 mm)","risk_pct":100,"is_effective_inoculation":true,"has_prior_infection":false,"cum_gdd":0,"status_text":"INOCULO EFFETTIVO (100.0% - Infezione Conclamata)","status_color":"#ef4444","mouse_status":"🎯 INOCULO EFFETTIVO (100.0%): Infezione primaria conclamata! Penetrazione fungina nella foglia.","is_alert_day":true,"cum_gdd_alert1":0,"cum_gdd_alert2":0},{"date":"2026-11-17","display_date":"17/11","rain":3.4,"t_min":7.1,"t_max":18.6,"t_mean":13.9,"rh_min":83.2,"rh_max":94,"rh_mean":89.8,"wet_hours":19,"wet_rain_hours":5,"wet_dew_hours":14,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (19h su 20.0h minime)","inoc_label":"Dispersione Parziale (3.4 mm)","risk_pct":100,"is_effective_inoculation":true,"has_prior_infection":false,"cum_gdd":11.9,"status_text":"INOCULO EFFETTIVO (100.0% - Infezione Conclamata)","status_color":"#ef4444","mouse_status":"🎯 INOCULO EFFETTIVO (100.0%): Infezione primaria conclamata! Penetrazione fungina nella foglia.","is_alert_day":true,"cum_gdd_alert1":11.9,"cum_gdd_alert2":0},{"date":"2026-11-18","display_date":"18/11","rain":0.2,"t_min":13.4,"t_max":21.6,"t_mean":18,"rh_min":46.5,"rh_max":94,"rh_mean":73.4,"wet_hours":11,"wet_rain_hours":1,"wet_dew_hours":10,"min_wet_req":12,"wet_satisfied":false,"wet_signif_label":"NO (11h su 12.0h minime)","inoc_label":"Dispersione Molto Lieve (0.2 mm)","risk_pct":16,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":27.9,"status_text":"RISCHIO BASSO (16.0%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (16.0%). Incubazione pregressa in corso a 27.9 GDD.","is_alert_day":false,"cum_gdd_alert1":27.9,"cum_gdd_alert2":0},{"date":"2026-11-19","display_date":"19/11","rain":7,"t_min":13.1,"t_max":21.6,"t_mean":16.3,"rh_min":49.2,"rh_max":90.8,"rh_mean":76.5,"wet_hours":8,"wet_rain_hours":4,"wet_dew_hours":4,"min_wet_req":15,"wet_satisfied":false,"wet_signif_label":"NO (8h su 15.0h minime)","inoc_label":"Dispersione Moderata (7.0 mm)","risk_pct":28,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":42.2,"status_text":"RISCHIO BASSO (28.0%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (28.0%). Incubazione pregressa in corso a 42.2 GDD.","is_alert_day":false,"cum_gdd_alert1":42.2,"cum_gdd_alert2":0},{"date":"2026-11-20","display_date":"20/11","rain":0,"t_min":12.5,"t_max":19.2,"t_mean":16.2,"rh_min":52.5,"rh_max":71,"rh_mean":61.9,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":15,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":56.3,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 56.3 GDD).","is_alert_day":false,"cum_gdd_alert1":56.3,"cum_gdd_alert2":0},{"date":"2026-11-21","display_date":"21/11","rain":0,"t_min":9.4,"t_max":19.4,"t_mean":14.8,"rh_min":56.2,"rh_max":89.5,"rh_mean":71.9,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":69.2,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 69.2 GDD).","is_alert_day":false,"cum_gdd_alert1":69.2,"cum_gdd_alert2":0},{"date":"2026-11-22","display_date":"22/11","rain":10,"t_min":9.2,"t_max":18.1,"t_mean":14.3,"rh_min":67.8,"rh_max":89.8,"rh_mean":81.7,"wet_hours":4,"wet_rain_hours":2,"wet_dew_hours":2,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (4h su 20.0h minime)","inoc_label":"Dispersione Moderata (10.0 mm)","risk_pct":6.8,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":81.5,"status_text":"RISCHIO BASSO (6.8%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (6.8%). Incubazione pregressa in corso a 81.5 GDD.","is_alert_day":false,"cum_gdd_alert1":81.5,"cum_gdd_alert2":0},{"date":"2026-11-23","display_date":"23/11","rain":0,"t_min":6,"t_max":17.4,"t_mean":13.2,"rh_min":66,"rh_max":90,"rh_mean":74.6,"wet_hours":1,"wet_rain_hours":0,"wet_dew_hours":1,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (1h su 20.0h minime)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":92.6,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 92.6 GDD).","is_alert_day":false,"cum_gdd_alert1":92.6,"cum_gdd_alert2":0},{"date":"2026-11-24","display_date":"24/11","rain":0.2,"t_min":4.7,"t_max":15.9,"t_mean":10.5,"rh_min":74,"rh_max":92.5,"rh_mean":85.4,"wet_hours":11,"wet_rain_hours":1,"wet_dew_hours":10,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (11h su 26.0h minime)","inoc_label":"Dispersione Molto Lieve (0.2 mm)","risk_pct":2.6,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":101.2,"status_text":"RISCHIO BASSO (2.6%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (2.6%). Incubazione pregressa in corso a 101.2 GDD.","is_alert_day":false,"cum_gdd_alert1":101.2,"cum_gdd_alert2":0},{"date":"2026-11-25","display_date":"25/11","rain":8.7,"t_min":12.3,"t_max":16.3,"t_mean":14.2,"rh_min":80,"rh_max":89.5,"rh_mean":85.1,"wet_hours":5,"wet_rain_hours":4,"wet_dew_hours":1,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (5h su 20.0h minime)","inoc_label":"Dispersione Moderata (8.7 mm)","risk_pct":13.1,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":113.4,"status_text":"RISCHIO BASSO (13.1%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (13.1%). Incubazione pregressa in corso a 113.4 GDD.","is_alert_day":false,"cum_gdd_alert1":113.4,"cum_gdd_alert2":0},{"date":"2026-11-26","display_date":"26/11","rain":1.2,"t_min":8.5,"t_max":16.9,"t_mean":12.3,"rh_min":67,"rh_max":91.2,"rh_mean":84.4,"wet_hours":9,"wet_rain_hours":1,"wet_dew_hours":8,"min_wet_req":20,"wet_satisfied":false,"wet_signif_label":"NO (9h su 20.0h minime)","inoc_label":"Dispersione Molto Lieve (1.2 mm)","risk_pct":4.4,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":123.7,"status_text":"RISCHIO BASSO (4.4%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (4.4%). Incubazione pregressa in corso a 123.7 GDD.","is_alert_day":false,"cum_gdd_alert1":123.7,"cum_gdd_alert2":0},{"date":"2026-11-27","display_date":"27/11","rain":0.8,"t_min":5.9,"t_max":16.6,"t_mean":10,"rh_min":66,"rh_max":94,"rh_mean":86.9,"wet_hours":13,"wet_rain_hours":3,"wet_dew_hours":10,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (13h su 26.0h minime)","inoc_label":"Dispersione Molto Lieve (0.8 mm)","risk_pct":3.1,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":131.6,"status_text":"RISCHIO BASSO (3.1%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (3.1%). Incubazione pregressa in corso a 131.6 GDD.","is_alert_day":false,"cum_gdd_alert1":131.6,"cum_gdd_alert2":0},{"date":"2026-11-28","display_date":"28/11","rain":0,"t_min":5.9,"t_max":12.8,"t_mean":9.1,"rh_min":54,"rh_max":82,"rh_mean":71.2,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":138.7,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 138.7 GDD).","is_alert_day":false,"cum_gdd_alert1":138.7,"cum_gdd_alert2":0},{"date":"2026-11-29","display_date":"29/11","rain":0,"t_min":6.4,"t_max":13.2,"t_mean":8.9,"rh_min":55.5,"rh_max":73,"rh_mean":66.1,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":145.6,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 145.6 GDD).","is_alert_day":false,"cum_gdd_alert1":145.6,"cum_gdd_alert2":0},{"date":"2026-11-30","display_date":"30/11","rain":0,"t_min":3.3,"t_max":11.5,"t_mean":7.7,"rh_min":62.8,"rh_max":83.5,"rh_mean":71.8,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":151.3,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 151.3 GDD).","is_alert_day":false,"cum_gdd_alert1":151.3,"cum_gdd_alert2":0},{"date":"2026-12-01","display_date":"01/12","rain":0,"t_min":5,"t_max":11.9,"t_mean":7.5,"rh_min":59.2,"rh_max":79.2,"rh_mean":71.4,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":156.8,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 156.8 GDD).","is_alert_day":false,"cum_gdd_alert1":156.8,"cum_gdd_alert2":0},{"date":"2026-12-02","display_date":"02/12","rain":0,"t_min":-1.4,"t_max":11.6,"t_mean":4.8,"rh_min":49,"rh_max":90,"rh_mean":72.4,"wet_hours":2,"wet_rain_hours":0,"wet_dew_hours":2,"min_wet_req":null,"wet_satisfied":false,"wet_signif_label":"NO (2h - T non idonea)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":160.1,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 160.1 GDD).","is_alert_day":false,"cum_gdd_alert1":160.1,"cum_gdd_alert2":0},{"date":"2026-12-03","display_date":"03/12","rain":0,"t_min":-1.2,"t_max":13.1,"t_mean":3.9,"rh_min":48.8,"rh_max":89,"rh_mean":78.4,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":null,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":162.9,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 162.9 GDD).","is_alert_day":false,"cum_gdd_alert1":162.9,"cum_gdd_alert2":0},{"date":"2026-12-04","display_date":"04/12","rain":0.2,"t_min":-2.7,"t_max":14.7,"t_mean":3.5,"rh_min":43.2,"rh_max":89.8,"rh_mean":77.3,"wet_hours":1,"wet_rain_hours":1,"wet_dew_hours":0,"min_wet_req":null,"wet_satisfied":false,"wet_signif_label":"NO (1h - T non idonea)","inoc_label":"Dispersione Molto Lieve (0.2 mm)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":166,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 166.0 GDD).","is_alert_day":false,"cum_gdd_alert1":166,"cum_gdd_alert2":0},{"date":"2026-12-05","display_date":"05/12","rain":0,"t_min":0.2,"t_max":16.2,"t_mean":5.9,"rh_min":47,"rh_max":89,"rh_mean":75.2,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":170.4,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 170.4 GDD).","is_alert_day":false,"cum_gdd_alert1":170.4,"cum_gdd_alert2":0},{"date":"2026-12-06","display_date":"06/12","rain":0,"t_min":5.5,"t_max":13.6,"t_mean":8.9,"rh_min":49.2,"rh_max":69,"rh_mean":60.1,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":177.3,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 177.3 GDD).","is_alert_day":false,"cum_gdd_alert1":177.3,"cum_gdd_alert2":0},{"date":"2026-12-07","display_date":"07/12","rain":0,"t_min":3,"t_max":12.5,"t_mean":6.6,"rh_min":50.8,"rh_max":80.5,"rh_mean":68.7,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":181.9,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 181.9 GDD).","is_alert_day":false,"cum_gdd_alert1":181.9,"cum_gdd_alert2":0},{"date":"2026-12-08","display_date":"08/12","rain":0,"t_min":-2.7,"t_max":12.6,"t_mean":3.6,"rh_min":47.8,"rh_max":88.5,"rh_mean":75.9,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":null,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":184.7,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 184.7 GDD).","is_alert_day":false,"cum_gdd_alert1":184.7,"cum_gdd_alert2":0},{"date":"2026-12-09","display_date":"09/12","rain":0,"t_min":0.2,"t_max":13.9,"t_mean":6.7,"rh_min":60.2,"rh_max":89.8,"rh_mean":79.9,"wet_hours":0,"wet_rain_hours":0,"wet_dew_hours":0,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (Foglia asciutta)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":189.5,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 189.5 GDD).","is_alert_day":false,"cum_gdd_alert1":189.5,"cum_gdd_alert2":0},{"date":"2026-12-10","display_date":"10/12","rain":0,"t_min":2.3,"t_max":14.7,"t_mean":7.5,"rh_min":68,"rh_max":91.8,"rh_mean":85.2,"wet_hours":11,"wet_rain_hours":0,"wet_dew_hours":11,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (11h su 36.0h minime)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":195.1,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 195.1 GDD).","is_alert_day":false,"cum_gdd_alert1":195.1,"cum_gdd_alert2":0},{"date":"2026-12-11","display_date":"11/12","rain":0.4,"t_min":4.2,"t_max":16.6,"t_mean":10.5,"rh_min":66.5,"rh_max":92,"rh_mean":85,"wet_hours":14,"wet_rain_hours":2,"wet_dew_hours":12,"min_wet_req":26,"wet_satisfied":false,"wet_signif_label":"NO (14h su 26.0h minime)","inoc_label":"Dispersione Molto Lieve (0.4 mm)","risk_pct":3.3,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":203.6,"status_text":"RISCHIO BASSO (3.3%)","status_color":"#facc15","mouse_status":"🟡 Rischio basso (3.3%). Incubazione pregressa in corso a 203.6 GDD.","is_alert_day":false,"cum_gdd_alert1":203.6,"cum_gdd_alert2":0},{"date":"2026-12-12","display_date":"12/12","rain":0,"t_min":-1.2,"t_max":13.9,"t_mean":7.1,"rh_min":40.2,"rh_max":93.2,"rh_mean":73.8,"wet_hours":8,"wet_rain_hours":0,"wet_dew_hours":8,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (8h su 36.0h minime)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":209,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 209.0 GDD).","is_alert_day":false,"cum_gdd_alert1":209,"cum_gdd_alert2":0},{"date":"2026-12-13","display_date":"13/12","rain":0.4,"t_min":-3.1,"t_max":12.4,"t_mean":5,"rh_min":58,"rh_max":89,"rh_mean":81.7,"wet_hours":4,"wet_rain_hours":2,"wet_dew_hours":2,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (4h su 36.0h minime)","inoc_label":"Dispersione Molto Lieve (0.4 mm)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":213.2,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 213.2 GDD).","is_alert_day":false,"cum_gdd_alert1":213.2,"cum_gdd_alert2":0},{"date":"2026-12-14","display_date":"14/12","rain":0,"t_min":3,"t_max":14.7,"t_mean":7.5,"rh_min":71.8,"rh_max":92,"rh_mean":86.2,"wet_hours":9,"wet_rain_hours":0,"wet_dew_hours":9,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (9h su 36.0h minime)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":218.7,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 218.7 GDD).","is_alert_day":false,"cum_gdd_alert1":218.7,"cum_gdd_alert2":0},{"date":"2026-12-15","display_date":"15/12","rain":0.2,"t_min":1.4,"t_max":14.9,"t_mean":6.6,"rh_min":71.2,"rh_max":94,"rh_mean":87.8,"wet_hours":16,"wet_rain_hours":1,"wet_dew_hours":15,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (16h su 36.0h minime)","inoc_label":"Dispersione Molto Lieve (0.2 mm)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":223.3,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 223.3 GDD).","is_alert_day":false,"cum_gdd_alert1":223.3,"cum_gdd_alert2":0},{"date":"2026-12-16","display_date":"16/12","rain":0,"t_min":2.9,"t_max":14.5,"t_mean":7.5,"rh_min":76.8,"rh_max":93,"rh_mean":89.1,"wet_hours":15,"wet_rain_hours":0,"wet_dew_hours":15,"min_wet_req":36,"wet_satisfied":false,"wet_signif_label":"NO (15h su 36.0h minime)","inoc_label":"Inoculo Bloccato (Nessuna Idrocoria / Sola Rugiada)","risk_pct":0,"is_effective_inoculation":false,"has_prior_infection":true,"cum_gdd":228.3,"status_text":"NESSUN NUOVO EVENTO (0%)","status_color":"#22c55e","mouse_status":"🛡️ Rischio 0% — Nessun nuovo evento infettante (incubazione da evento del 17/11: 228.3 GDD).","is_alert_day":false,"cum_gdd_alert1":228.3,"cum_gdd_alert2":0}]};
+  const stats = SNAPSHOT.daily_stats;
+  const labels = stats.map(d => d.display_date);
+  const fullDates = stats.map(d => d.date);
+
+  const rainData = stats.map(d => d.rain >= 0.2 ? d.rain : null);
+  const maxRainVal = Math.max(...stats.map(d => d.rain), 15.0);
+  const alertEpisodes = (SNAPSHOT.episodes || []).filter(ep => ep.is_alert);
+  const alertDayFlags = fullDates.map(dt => alertEpisodes.some(ep => dt >= ep.start_iso && dt <= ep.end_iso));
+
+  const alertBandsPlugin = {
+    id: 'alertBandsPlugin',
+    beforeDatasetsDraw(chart) {
+      if (!alertEpisodes.length) return;
+      const { ctx, chartArea, scales } = chart;
+      const xScale = scales.x;
+      if (!chartArea || !xScale) return;
+      const stepPx = fullDates.length > 1 ? Math.abs(xScale.getPixelForValue(1) - xScale.getPixelForValue(0)) : 20;
+      const padX = Math.max(stepPx * 0.45, 6);
+
+      ctx.save();
+      alertEpisodes.forEach(ep => {
+        let iStart = -1, iEnd = -1;
+        for (let i = 0; i < fullDates.length; i++) {
+          if (fullDates[i] >= ep.start_iso && fullDates[i] <= ep.end_iso) {
+            if (iStart === -1) iStart = i;
+            iEnd = i;
+          }
+        }
+        if (iStart === -1) return;
+
+        const x1 = Math.max(chartArea.left, xScale.getPixelForValue(iStart) - padX);
+        const x2 = Math.min(chartArea.right, xScale.getPixelForValue(iEnd) + padX);
+        const w = Math.max(x2 - x1, 10);
+
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+        ctx.fillRect(x1, chartArea.top, w, chartArea.bottom - chartArea.top);
+
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.82)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x1, chartArea.top);
+        ctx.lineTo(x1, chartArea.bottom);
+        ctx.moveTo(x2, chartArea.top);
+        ctx.lineTo(x2, chartArea.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Barra superiore netta + pallino indicatore (nessuna scritta: zero sovrapposizioni anche su eventi di 1 giorno o ravvicinati)
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(x1, chartArea.top, w, 4);
+        ctx.beginPath();
+        ctx.arc(x1 + w / 2, chartArea.top + 10, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+  };
+
+  new Chart(document.getElementById('epidemicChart').getContext('2d'), {
+    plugins: [alertBandsPlugin],
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Pioggia (mm)',
+          type: 'bar',
+          data: rainData,
+          minBarLength: 4,
+          borderRadius: 4,
+          backgroundColor: c => alertDayFlags[c.dataIndex] ? 'rgba(56,189,248,0.92)' : 'rgba(56,189,248,0.62)',
+          borderColor: c => alertDayFlags[c.dataIndex] ? '#7dd3fc' : '#0284c7',
+          borderWidth: 1.2,
+          barPercentage: 0.78,
+          categoryPercentage: 0.82
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(8,13,24,0.96)',
+          borderColor: '#334155',
+          borderWidth: 1,
+          padding: 10,
+          callbacks: {
+            title: items => items.length ? ('📅 ' + fullDates[items[0].dataIndex]) : '',
+            label: item => {
+              const d = stats[item.dataIndex];
+              return '🌧️ Pioggia: ' + d.rain + ' mm';
+            },
+            afterBody: items => {
+              if (!items.length) return '';
+              const idx = items[0].dataIndex;
+              const d = stats[idx];
+              const extra = alertDayFlags[idx] ? String.fromCharCode(10) + '🚨 Giorno in Evento Infettante' : '';
+              return '🍃 Bagnatura: ' + d.wet_hours + ' h' + String.fromCharCode(10) + '🌡️ Tmin: ' + (d.t_min !== null ? d.t_min + '°C' : '-') + extra;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { type: 'linear', position: 'left', beginAtZero: true, max: Math.ceil(maxRainVal * 1.32), ticks: { color: '#38bdf8', callback: v => v + ' mm', font: { size: 10 }, maxTicksLimit: 5 }, grid: { color: 'rgba(255,255,255,0.06)' } }
+      }
+    }
+  });
+
+  let climateChartInstance = null;
+  function initClimateChart() {
+    if (climateChartInstance) return;
+    climateChartInstance = new Chart(document.getElementById('climateChart').getContext('2d'), {
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Tmedia (°C)', type: 'line', data: stats.map(d => d.t_mean), yAxisID: 'yTemp', borderColor: '#38bdf8', tension: 0.28, borderWidth: 2, pointRadius: 1.5, order: 1 },
+          { label: 'Tmin (°C)', type: 'line', data: stats.map(d => d.t_min), yAxisID: 'yTemp', borderColor: '#34d399', tension: 0.28, borderWidth: 2, pointRadius: 1.5, order: 2 },
+          { label: 'Soglia 12°C', type: 'line', data: stats.map(() => 12), yAxisID: 'yTemp', borderColor: 'rgba(250,204,21,0.65)', borderDash: [5, 5], borderWidth: 1.3, pointRadius: 0, order: 3 },
+          { label: 'Bagnatura (h)', type: 'bar', data: stats.map(d => d.wet_hours), yAxisID: 'yWet', backgroundColor: 'rgba(45,212,191,0.28)', borderColor: 'rgba(45,212,191,0.6)', borderWidth: 1, borderRadius: 3, order: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#cbd5e1', font: { size: 10.5, weight: 600 }, boxWidth: 14, boxHeight: 10 } },
+          tooltip: { backgroundColor: 'rgba(8,13,24,0.96)', borderColor: '#334155', borderWidth: 1, padding: 10 }
+        },
+        scales: {
+          x: { ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 6, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          yTemp: { type: 'linear', position: 'left', ticks: { color: '#cbd5e1', callback: v => v + '°C', font: { size: 10 }, maxTicksLimit: 5 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+          yWet: { type: 'linear', position: 'right', beginAtZero: true, max: 24, ticks: { color: '#2dd4bf', callback: v => v + 'h', font: { size: 10 }, maxTicksLimit: 5 }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+
+  function switchMobileTab(tab) {
+    const isRisk = (tab === 'risk');
+    document.getElementById('tabBtnRisk').classList.toggle('active', isRisk);
+    document.getElementById('tabBtnClimate').classList.toggle('active', !isRisk);
+    document.getElementById('tabPanelRisk').classList.toggle('active', isRisk);
+    document.getElementById('tabPanelClimate').classList.toggle('active', !isRisk);
+    if (!isRisk) {
+      initClimateChart();
+      if (climateChartInstance) climateChartInstance.resize();
+    }
+  }
+</script>
+</body>
+</html>
